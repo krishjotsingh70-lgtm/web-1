@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 import LenisProvider from '../components/LenisProvider';
 import JsonLd from '../components/JsonLd';
@@ -181,6 +182,19 @@ export default function RootLayout({
         <JsonLd data={globalSchemas} />
       </head>
       <body className="bg-[#050505] text-gray-100 min-h-screen antialiased selection:bg-purple-600 selection:text-white">
+        {/* Google Tracking Code (GTM & gtag.js) */}
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NBR36KH3"
+          strategy="afterInteractive"
+        />
+        <Script id="google-tracking-gtag" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
+
         <LenisProvider>{children}</LenisProvider>
       </body>
     </html>
