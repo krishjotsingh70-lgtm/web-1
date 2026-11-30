@@ -122,12 +122,20 @@ export default function Services() {
               We offer dedicated wedding film packages, teaser reels, and royal invitation card designs for families & studios across Punjab and India.
             </p>
           </div>
-          <Link
-            href="/services/wedding-video-editing"
-            className="shrink-0 px-6 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-xs font-bold hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] hover:scale-105 transition-all duration-300"
-          >
-            View Wedding Services &rarr;
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+            <Link
+              href="/wedding-reels"
+              className="px-6 py-2.5 rounded-full bg-white/10 border border-purple-400/40 text-white text-xs font-bold hover:bg-purple-500/20 hover:scale-105 transition-all duration-300"
+            >
+              Watch Wedding Reels &rarr;
+            </Link>
+            <Link
+              href="/services/wedding-video-editing"
+              className="px-6 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-xs font-bold hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] hover:scale-105 transition-all duration-300"
+            >
+              View Wedding Services &rarr;
+            </Link>
+          </div>
         </div>
 
       </div>

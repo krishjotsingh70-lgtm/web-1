@@ -113,6 +113,9 @@ export default function Footer() {
                   <Link href="/#portfolio" className="hover:text-white transition-colors">Portfolio Gallery</Link>
                 </li>
                 <li>
+                  <Link href="/wedding-reels" className="hover:text-white transition-colors">Wedding Reels</Link>
+                </li>
+                <li>
                   <Link href="/#services" className="hover:text-white transition-colors">All Services</Link>
                 </li>
                 <li>

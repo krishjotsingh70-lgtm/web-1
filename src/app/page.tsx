@@ -8,6 +8,7 @@ import Skills from '../components/Skills';
 import Services from '../components/Services';
 import WorkSlideshow from '../components/WorkSlideshow';
 import FeaturedReel from '../components/FeaturedReel';
+import WeddingReelsSection from '../components/WeddingReelsSection';
 import Portfolio from '../components/Portfolio';
 import Testimonials from '../components/Testimonials';
 import FAQ from '../components/FAQ';
@@ -46,6 +47,9 @@ export default function Home() {
 
       {/* Featured Instagram Reel Video Showcase Section */}
       <FeaturedReel />
+
+      {/* Wedding Reels Video Showcase Section */}
+      <WeddingReelsSection />
 
       {/* Portfolio Gallery Section */}
       <Portfolio />
