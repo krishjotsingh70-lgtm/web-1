@@ -83,4 +83,28 @@ export const WEDDING_REELS: WeddingReel[] = [
     description:
       'Short, high-retention Instagram wedding reel built around an instant visual hook, clean pacing, and polished finishing.',
   },
+  {
+    id: 'wedding-reel-7',
+    title: 'Dreamy Couple Portrait Reel',
+    subtitle: 'Soft Golden Highlights & Smooth Motion',
+    videoSrc: '/videos/wedding-reels/wedding-reel-7.mp4',
+    duration: '0:15',
+    aspect: '9:16',
+    category: 'Vertical Reel',
+    tools: ['Premiere Pro', 'After Effects', 'Film LUTs'],
+    description:
+      'Compact 9:16 portrait wedding reel featuring gentle speed ramps, luminous skin tones, and seamless rhythm-matched cuts.',
+  },
+  {
+    id: 'wedding-reel-8',
+    title: 'Evening Reception & Festive Highlight',
+    subtitle: 'Vibrant Color Grade & Dynamic Cuts',
+    videoSrc: '/videos/wedding-reels/wedding-reel-8.mp4',
+    duration: '0:23',
+    aspect: '9:16',
+    category: 'Vertical Reel',
+    tools: ['Premiere Pro', 'Color Grading', 'Sound Design'],
+    description:
+      'High-definition vertical wedding reel capturing evening celebration energy with crisp lighting balance and immersive audio sync.',
+  },
 ];
