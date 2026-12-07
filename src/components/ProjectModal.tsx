@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   X,
   ExternalLink,
@@ -299,13 +300,13 @@ export default function ProjectModal({ project, onClose, onPrev, onNext }: Proje
                 )}
 
                 <div className="pt-2 border-t border-white/10">
-                  <a
-                    href="#contact"
+                  <Link
+                    href="/contact"
                     onClick={onClose}
                     className="w-full py-2.5 text-center text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-cyan-500 rounded-xl block hover:opacity-90 transition-opacity"
                   >
                     Request Similar Project
-                  </a>
+                  </Link>
                 </div>
               </div>
 
@@ -416,13 +417,13 @@ export default function ProjectModal({ project, onClose, onPrev, onNext }: Proje
                   )}
 
                   <div className="pt-2 border-t border-white/10">
-                    <a
-                      href="#contact"
+                    <Link
+                      href="/contact"
                       onClick={onClose}
                       className="w-full py-2.5 text-center text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-cyan-500 rounded-xl block hover:opacity-90 transition-opacity"
                     >
                       Request Similar Project
-                    </a>
+                    </Link>
                   </div>
                 </div>
 

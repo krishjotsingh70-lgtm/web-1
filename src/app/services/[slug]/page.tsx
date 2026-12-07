@@ -198,7 +198,7 @@ export default function ServicePage({ params }: Props) {
                 <ChevronRight className="w-3.5 h-3.5 text-gray-600" />
               </li>
               <li>
-                <Link href="/#services" className="hover:text-purple-400 transition-colors">
+                <Link href="/creative-services" className="hover:text-purple-400 transition-colors">
                   Services
                 </Link>
               </li>
@@ -242,7 +242,7 @@ export default function ServicePage({ params }: Props) {
               </a>
 
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold text-gray-200 bg-white/5 hover:bg-white/10 border border-white/15 rounded-full hover:border-purple-500/50 hover:text-white transition-all duration-300"
               >
                 <span>Request Custom Quote</span>
@@ -371,7 +371,7 @@ export default function ServicePage({ params }: Props) {
                   </h2>
                 </div>
                 <Link
-                  href="/#portfolio"
+                  href="/portfolio"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 hover:text-white transition-colors"
                 >
                   <span>View All 150+ Projects</span>
@@ -527,7 +527,7 @@ export default function ServicePage({ params }: Props) {
                   <span>Start a Conversation on WhatsApp</span>
                 </a>
                 <Link
-                  href="/#contact"
+                  href="/contact"
                   className="inline-flex items-center gap-2 px-8 py-3.5 text-xs sm:text-sm font-semibold text-gray-200 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full transition-colors"
                 >
                   <span>Submit Inquiry Form</span>

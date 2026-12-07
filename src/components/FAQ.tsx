@@ -1,26 +1,33 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, HelpCircle, MessageSquare, Sparkles, Send } from 'lucide-react';
-import { FAQS } from '../data/portfolioData';
+import { FAQS, FAQItem } from '../data/portfolioData';
 
-export default function FAQ() {
-  const [openId, setOpenId] = useState<string | null>('faq-1');
+export default function FAQ({
+  hideHeader = false,
+  items = FAQS,
+}: {
+  hideHeader?: boolean;
+  items?: FAQItem[];
+}) {
+  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? 'faq-1');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   const categories = ['All', 'General', 'Services', 'Process & Revisions', 'Pricing & Timing'];
 
   const filteredFaqs = selectedCategory === 'All'
-    ? FAQS
-    : FAQS.filter(faq => faq.category === selectedCategory);
+    ? items
+    : items.filter(faq => faq.category === selectedCategory);
 
   const toggleAccordion = (id: string) => {
     setOpenId(openId === id ? null : id);
   };
 
   return (
-    <section id="faq" className="relative py-24 bg-[#050505] overflow-hidden">
+    <section id="faq" className={`relative ${hideHeader ? 'py-8' : 'py-24'} bg-[#050505] overflow-hidden`}>
       {/* Background Radial Ambient Glows */}
       <div className="absolute top-1/3 left-1/4 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[160px] pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[160px] pointer-events-none" />
@@ -28,17 +35,19 @@ export default function FAQ() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono text-purple-400 uppercase tracking-widest px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
-            <HelpCircle className="w-3.5 h-3.5" /> FREQUENTLY ASKED QUESTIONS
-          </span>
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
-            Got Questions? <span className="text-gradient">We've Got Answers</span>
-          </h2>
-          <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
-            Everything you need to know about working together, project workflows, delivery times, and revisions.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-purple-400 uppercase tracking-widest px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
+              <HelpCircle className="w-3.5 h-3.5" /> FREQUENTLY ASKED QUESTIONS
+            </span>
+            <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
+              Got Questions? <span className="text-gradient">We&apos;ve Got Answers</span>
+            </h2>
+            <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
+              Everything you need to know about working together, project workflows, delivery times, and revisions.
+            </p>
+          </div>
+        )}
 
         {/* Category Filters */}
         <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
@@ -131,14 +140,14 @@ export default function FAQ() {
             </div>
           </div>
 
-          <a
-            href="#contact"
+          <Link
+            href="/contact"
             data-cursor="hover"
             className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-cyan-500 rounded-full hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] hover:scale-105 transition-all duration-300 whitespace-nowrap"
           >
             <span>Ask a Question</span>
             <Send className="w-3.5 h-3.5" />
-          </a>
+          </Link>
         </div>
 
       </div>

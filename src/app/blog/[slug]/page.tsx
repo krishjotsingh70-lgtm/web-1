@@ -347,10 +347,10 @@ export default function BlogPostPage({ params }: Props) {
                 Senior Video Editor & Graphic Designer based in Ludhiana, Punjab. Delivering cinematic video edits, wedding films, viral reels, and high-CTR thumbnail designs that have generated over 50M+ views worldwide.
               </p>
               <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs font-bold text-cyan-400">
-                <Link href="/#portfolio" className="hover:text-white transition-colors">
+                <Link href="/portfolio" className="hover:text-white transition-colors">
                   View Portfolio &rarr;
                 </Link>
-                <Link href="/#contact" className="hover:text-white transition-colors">
+                <Link href="/contact" className="hover:text-white transition-colors">
                   Hire Krishjot &rarr;
                 </Link>
               </div>

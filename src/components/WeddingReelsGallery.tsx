@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play,
@@ -379,13 +380,13 @@ export default function WeddingReelsGallery({ compact = false }: WeddingReelsGal
                       <MessageCircle className="w-4 h-4" />
                       <span>Book Similar Wedding Edit</span>
                     </a>
-                    <a
-                      href="/#contact"
+                    <Link
+                      href="/contact"
                       onClick={() => setSelectedReel(null)}
                       className="w-full py-2.5 px-4 rounded-xl bg-white/5 border border-white/10 text-gray-200 text-xs font-semibold text-center block hover:bg-white/10 transition-colors"
                     >
                       Send Project Inquiry
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </div>

@@ -18,9 +18,9 @@ const ICON_MAP: Record<string, any> = {
   Share2,
 };
 
-export default function Skills() {
+export default function Skills({ hideHeader = false }: { hideHeader?: boolean }) {
   return (
-    <section id="skills" className="relative py-24 bg-[#050505] overflow-hidden">
+    <section id="skills" className={`relative ${hideHeader ? 'py-8' : 'py-24'} bg-[#050505] overflow-hidden`}>
       {/* Background radial glow */}
       <div className="absolute top-1/3 right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-96 h-96 bg-purple-500/10 rounded-full blur-[140px] pointer-events-none" />
@@ -28,17 +28,19 @@ export default function Skills() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Title */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
-            TECHNICAL & CREATIVE MASTERY
-          </span>
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
-            Tools & <span className="text-gradient">Skill Arsenal</span>
-          </h2>
-          <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
-            Equipped with industry-standard creative software and specialized expertise to bring any vision to life.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
+              TECHNICAL &amp; CREATIVE MASTERY
+            </span>
+            <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
+              Tools &amp; <span className="text-gradient">Skill Arsenal</span>
+            </h2>
+            <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
+              Equipped with industry-standard creative software and specialized expertise to bring any vision to life.
+            </p>
+          </div>
+        )}
 
         {/* Skill Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

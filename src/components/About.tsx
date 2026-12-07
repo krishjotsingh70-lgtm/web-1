@@ -2,8 +2,8 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { Film, Palette, Sparkles, Award, CheckCircle2, Zap, Target, Star } from 'lucide-react';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import Link from 'next/link';
+import { Film, Palette, Sparkles, CheckCircle2, Zap, Target, Star } from 'lucide-react';
 
 const HIGHLIGHTS = [
   { icon: Film, title: 'Passion for Editing', desc: 'Crafting seamless cuts, pacing, and emotional rhythm.' },
@@ -14,26 +14,28 @@ const HIGHLIGHTS = [
   { icon: Sparkles, title: 'Creative Storytelling', desc: 'Transforming raw footage into unforgettable stories.' },
 ];
 
-export default function About() {
+export default function About({ hideHeader = false }: { hideHeader?: boolean }) {
   return (
-    <section id="about" className="relative py-24 bg-[#050505] overflow-hidden">
+    <section id="about" className={`relative ${hideHeader ? 'py-8' : 'py-24'} bg-[#050505] overflow-hidden`}>
       {/* Glow background */}
       <div className="absolute top-1/2 left-0 w-96 h-96 bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Title */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-mono text-purple-400 uppercase tracking-widest px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
-            DISCOVER MY JOURNEY
-          </span>
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
-            About <span className="text-gradient">Krishjot Singh</span>
-          </h2>
-          <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
-            A dedicated Video Editor & Graphic Designer obsessive about pixel perfection, cinematic storytelling, and visual impact.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-xs font-mono text-purple-400 uppercase tracking-widest px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
+              DISCOVER MY JOURNEY
+            </span>
+            <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
+              About <span className="text-gradient">Krishjot Singh</span>
+            </h2>
+            <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
+              A dedicated Video Editor &amp; Graphic Designer obsessive about pixel perfection, cinematic storytelling, and visual impact.
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
@@ -130,13 +132,13 @@ export default function About() {
                   Ready to turn your vision into stunning visuals?
                 </span>
               </div>
-              <a
-                href="#contact"
+              <Link
+                href="/contact"
                 data-cursor="hover"
                 className="shrink-0 px-5 py-2 text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 rounded-full transition-colors"
               >
-                Let's Talk
-              </a>
+                Let&apos;s Talk
+              </Link>
             </div>
           </motion.div>
 

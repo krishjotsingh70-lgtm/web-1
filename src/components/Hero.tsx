@@ -1,7 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowDown, Sparkles, Play, Send, Film, Palette, Eye, Award } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowDown, Sparkles, Play, Send, Film, Palette } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 
 export default function Hero() {
@@ -109,23 +110,23 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-16"
         >
-          <a
-            href="#portfolio"
+          <Link
+            href="/portfolio"
             data-cursor="hover"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 text-sm font-bold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 rounded-full shadow-[0_0_25px_rgba(139,92,246,0.4)] hover:shadow-[0_0_35px_rgba(139,92,246,0.7)] hover:scale-105 transition-all duration-300 group"
           >
             <Play className="w-4 h-4 fill-white group-hover:scale-110 transition-transform" />
             <span>View Portfolio</span>
-          </a>
+          </Link>
 
-          <a
-            href="#contact"
+          <Link
+            href="/contact"
             data-cursor="hover"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 text-sm font-bold text-gray-200 bg-white/5 hover:bg-white/10 border border-white/15 rounded-full hover:border-purple-500/50 hover:text-white transition-all duration-300"
           >
             <Send className="w-4 h-4 text-cyan-400" />
             <span>Hire Me</span>
-          </a>
+          </Link>
         </motion.div>
 
         {/* Stats Counter Bar */}
@@ -150,11 +151,11 @@ export default function Hero() {
 
       {/* Down Scroll Arrow */}
       <motion.a
-        href="#about"
+        href="#home-intro"
         animate={{ y: [0, 8, 0] }}
         transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
         className="mt-12 text-gray-500 hover:text-purple-400 transition-colors p-2"
-        aria-label="Scroll to About"
+        aria-label="Scroll to overview"
       >
         <ArrowDown className="w-5 h-5" />
       </motion.a>

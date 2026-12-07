@@ -18,7 +18,7 @@ const CATEGORIES = [
   'Motion Graphics',
 ];
 
-export default function Portfolio() {
+export default function Portfolio({ hideHeader = false }: { hideHeader?: boolean }) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
@@ -27,24 +27,26 @@ export default function Portfolio() {
     : PROJECTS.filter((p) => p.category === activeCategory);
 
   return (
-    <section id="portfolio" className="relative py-24 bg-[#050505] overflow-hidden">
+    <section id="portfolio" className={`relative ${hideHeader ? 'py-8' : 'py-24'} bg-[#050505] overflow-hidden`}>
       {/* Background radial glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-purple-600/10 rounded-full blur-[170px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Title */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
-            SHOWCASE GALLERY
-          </span>
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
-            Featured <span className="text-gradient">Portfolio Work</span>
-          </h2>
-          <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
-            Explore a curated selection of cinematic video edits, bold branding, posters, and YouTube thumbnail designs.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
+              SHOWCASE GALLERY
+            </span>
+            <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
+              Featured <span className="text-gradient">Portfolio Work</span>
+            </h2>
+            <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
+              Explore a curated selection of cinematic video edits, bold branding, posters, and YouTube thumbnail designs.
+            </p>
+          </div>
+        )}
 
         {/* Filter Tab Buttons */}
         <div className="flex items-center justify-center flex-wrap gap-2 mb-12">

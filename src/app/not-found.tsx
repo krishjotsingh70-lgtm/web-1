@@ -54,13 +54,36 @@ export default function NotFound() {
           </a>
         </div>
 
-        {/* Suggested Popular Services */}
+        {/* Suggested Popular Pages & Services */}
         <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl text-left">
           <h2 className="font-heading text-sm font-bold text-gray-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <Compass className="w-4 h-4 text-cyan-400" /> Explore Popular Services
+            <Compass className="w-4 h-4 text-cyan-400" /> Explore Popular Pages
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            {[
+              { title: 'Creative Services', href: '/creative-services', icon: '🎬' },
+              { title: 'Cinematic Wedding Reels', href: '/cinematic-wedding-reels', icon: '💍' },
+              { title: 'Featured Portfolio Work', href: '/portfolio', icon: '🖼️' },
+              { title: 'Get In Touch', href: '/contact', icon: '✉️' },
+            ].map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                className="group p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:border-purple-500/40 hover:bg-white/[0.06] transition-all duration-200 flex items-center gap-3"
+              >
+                <span className="text-xl">{page.icon}</span>
+                <div>
+                  <p className="text-xs font-semibold text-white group-hover:text-purple-300 transition-colors">
+                    {page.title}
+                  </p>
+                  <p className="text-[10px] text-gray-400">Open page &rarr;</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-white/5">
             {SERVICES_SEO.slice(0, 4).map((service) => (
               <Link
                 key={service.slug}

@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Admin Panel | Palki Printing Press',
+  title: {
+    absolute: 'Admin Panel | Krishjot Singh',
+  },
   description: 'Admin dashboard for managing the website',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function AdminLayout({

@@ -13,26 +13,28 @@ const SERVICE_LINK_MAP: Record<string, string> = {
   'motion-graphics': '/services/motion-graphics',
 };
 
-export default function Services() {
+export default function Services({ hideHeader = false }: { hideHeader?: boolean }) {
   return (
-    <section id="services" className="relative py-24 bg-[#050505] overflow-hidden">
+    <section id="services" className={`relative ${hideHeader ? 'py-8' : 'py-24'} bg-[#050505] overflow-hidden`}>
       {/* Glow background accent */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-600/10 rounded-full blur-[160px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Title */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-mono text-purple-400 uppercase tracking-widest px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
-            SOLUTIONS I PROVIDE
-          </span>
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
-            Services & <span className="text-gradient">Offerings</span>
-          </h2>
-          <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
-            Professional video editing and graphic design services in Ludhiana, Punjab & worldwide. Engineered to elevate your brand presence, maximize viewer retention, and convert audiences.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-xs font-mono text-purple-400 uppercase tracking-widest px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
+              SOLUTIONS I PROVIDE
+            </span>
+            <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-4 tracking-tight">
+              Services &amp; <span className="text-gradient">Offerings</span>
+            </h2>
+            <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
+              Professional video editing and graphic design services in Ludhiana, Punjab &amp; worldwide. Engineered to elevate your brand presence, maximize viewer retention, and convert audiences.
+            </p>
+          </div>
+        )}
 
         {/* Services 8-Card Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -91,21 +93,21 @@ export default function Services() {
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </Link>
                   ) : (
-                    <a
-                      href="#contact"
+                    <Link
+                      href="/contact"
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-400 hover:text-cyan-300 transition-colors"
                     >
                       <span>Request Quote</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </a>
+                    </Link>
                   )}
 
-                  <a
-                    href="#contact"
+                  <Link
+                    href="/contact"
                     className="text-[11px] font-mono text-gray-400 hover:text-white transition-colors"
                   >
                     Hire &rarr;
-                  </a>
+                  </Link>
                 </div>
               </motion.div>
             );
@@ -124,7 +126,7 @@ export default function Services() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
             <Link
-              href="/wedding-reels"
+              href="/cinematic-wedding-reels"
               className="px-6 py-2.5 rounded-full bg-white/10 border border-purple-400/40 text-white text-xs font-bold hover:bg-purple-500/20 hover:scale-105 transition-all duration-300"
             >
               Watch Wedding Reels &rarr;

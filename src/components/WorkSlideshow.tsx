@@ -7,7 +7,7 @@ import { Play, Pause, ChevronLeft, ChevronRight, Maximize2, Sparkles, Layers, Ch
 import { MY_WORK_ITEMS } from '../data/portfolioData';
 import ProjectModal from './ProjectModal';
 
-export default function WorkSlideshow() {
+export default function WorkSlideshow({ hideHeader = false }: { hideHeader?: boolean }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [selectedProject, setSelectedProject] = useState<typeof MY_WORK_ITEMS[0] | null>(null);
@@ -75,7 +75,7 @@ export default function WorkSlideshow() {
   const currentWork = filteredItems[currentIndex] || filteredItems[0] || MY_WORK_ITEMS[0];
 
   return (
-    <section id="my-work" className="relative py-20 bg-[#050505] overflow-hidden border-b border-white/5">
+    <section id="my-work" className={`relative ${hideHeader ? 'py-8' : 'py-20'} bg-[#050505] overflow-hidden border-b border-white/5`}>
       {/* Dynamic Background Glows */}
       <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-10 right-1/4 w-[450px] h-[450px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
@@ -84,21 +84,25 @@ export default function WorkSlideshow() {
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-purple-500/10 to-cyan-500/10 border border-purple-500/20 mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
-            <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest">
-              AUTOMATIC SHOWCASE
-            </span>
-          </div>
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-            MY Work <span className="text-gradient">Featured Slideshow</span>
-          </h2>
-          <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
-            Auto-cycling showcase featuring high-CTR YouTube thumbnails, wedding invitations, and high-definition event posters designed for clients.
-          </p>
+          {!hideHeader && (
+            <>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-purple-500/10 to-cyan-500/10 border border-purple-500/20 mb-4">
+                <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
+                <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest">
+                  AUTOMATIC SHOWCASE
+                </span>
+              </div>
+              <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+                MY Work <span className="text-gradient">Featured Slideshow</span>
+              </h2>
+              <p className="text-sm sm:text-base text-gray-400 mt-4 leading-relaxed">
+                Auto-cycling showcase featuring high-CTR YouTube thumbnails, wedding invitations, and high-definition event posters designed for clients.
+              </p>
+            </>
+          )}
 
           {/* Category Filter Pills (Different Columns / Categories) */}
-          <div className="flex items-center justify-center flex-wrap gap-2.5 mt-8">
+          <div className={`flex items-center justify-center flex-wrap gap-2.5 ${hideHeader ? 'mt-2' : 'mt-8'}`}>
             {WORK_CATEGORIES.map((cat) => {
               const isActive = activeCategory === cat;
               return (
