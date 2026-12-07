@@ -8,10 +8,15 @@ import Footer from '../components/Footer';
 import JsonLd from '../components/JsonLd';
 import { PAGES_SEO, buildPageMetadata } from '../data/pagesSeoData';
 import { SEO_CONFIG } from '../data/seoData';
+import { getApprovedReviews } from '../lib/reviewsDb';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildPageMetadata(PAGES_SEO.home);
 
 export default function HomePage() {
+  const { reviews, stats } = getApprovedReviews('newest');
+
   const homeSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -34,7 +39,7 @@ export default function HomePage() {
       <Navbar />
       <Hero />
       <Marquee />
-      <HomeShowcase />
+      <HomeShowcase initialReviews={reviews} initialStats={stats} />
       <Footer />
     </main>
   );

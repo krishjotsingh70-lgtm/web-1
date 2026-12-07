@@ -9,7 +9,6 @@ import {
   Sparkles,
   Film,
   Heart,
-  Quote,
   Star,
   HelpCircle,
   Send,
@@ -18,8 +17,10 @@ import {
   Wrench,
   User,
 } from 'lucide-react';
-import { PERSONAL_INFO, SERVICES, PROJECTS, TESTIMONIALS } from '../data/portfolioData';
+import { PERSONAL_INFO, SERVICES, PROJECTS } from '../data/portfolioData';
 import { WEDDING_REELS } from '../data/weddingReelsData';
+import type { PublicReview, ReviewStats } from '../lib/reviewsDb';
+import CustomerReviews from './CustomerReviews';
 
 const QUICK_DIRECTORY = [
   { label: 'About Krishjot', href: '/about-krishjot-singh', icon: User, desc: 'Journey & philosophy' },
@@ -34,11 +35,16 @@ const QUICK_DIRECTORY = [
   { label: 'Get In Touch', href: '/contact', icon: Send, desc: 'Start your project' },
 ];
 
-export default function HomeShowcase() {
+export default function HomeShowcase({
+  initialReviews,
+  initialStats,
+}: {
+  initialReviews: PublicReview[];
+  initialStats: ReviewStats;
+}) {
   const featuredServices = [SERVICES[0], SERVICES[3], SERVICES[4], SERVICES[7]];
   const selectedProjects = [PROJECTS[0], PROJECTS[2], PROJECTS[3]];
   const previewReels = WEDDING_REELS.slice(0, 3);
-  const featuredTestimonial = TESTIMONIALS[0];
 
   return (
     <>
@@ -300,51 +306,16 @@ export default function HomeShowcase() {
         </div>
       </section>
 
-      {/* 5. Client Testimonials Preview + Final CTA */}
-      <section className="relative py-20 bg-[#050505] overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-14">
-          {featuredTestimonial && (
-            <div className="p-8 sm:p-10 rounded-3xl bg-white/[0.03] border border-white/10 relative">
-              <Quote className="w-10 h-10 text-purple-500/25 absolute top-6 right-6" />
-              <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest block mb-3">
-                CLIENT EXPERIENCE
-              </span>
-              <p className="text-base sm:text-xl text-gray-200 font-light italic leading-relaxed mb-6">
-                &ldquo;{featuredTestimonial.quote}&rdquo;
-              </p>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-white/10">
-                <div className="flex items-center gap-3">
-                  <div className="relative w-11 h-11 rounded-full overflow-hidden border border-purple-400/50">
-                    <Image
-                      src={featuredTestimonial.avatar}
-                      alt={featuredTestimonial.name}
-                      fill
-                      sizes="44px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div>
-                    <p className="font-heading font-bold text-white text-sm">
-                      {featuredTestimonial.name}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      {featuredTestimonial.role} &bull; {featuredTestimonial.company}
-                    </p>
-                  </div>
-                </div>
+      {/* 5. What Clients Say (Live Database Customer Reviews) */}
+      <CustomerReviews
+        initialReviews={initialReviews}
+        initialStats={initialStats}
+        compact
+      />
 
-                <Link
-                  href="/client-testimonials"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-400 hover:text-cyan-300 transition-colors"
-                >
-                  <span>Read Client Testimonials</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* Final Call-to-Action */}
+      {/* 6. Final Call-to-Action */}
+      <section className="relative py-16 bg-[#050505] overflow-hidden border-t border-white/5">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
