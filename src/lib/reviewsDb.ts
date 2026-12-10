@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import dns from 'node:dns';
+import { Collection, MongoClient } from 'mongodb';
 
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';
 export type ReviewSort = 'newest' | 'highest';
@@ -26,138 +25,160 @@ export interface ReviewStats {
   totalCount: number;
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const DB_PATH = path.join(DATA_DIR, 'reviews.db');
+interface ReviewDocument {
+  id: string;
+  name: string;
+  email: string;
+  rating: number;
+  message: string;
+  avatar: string | null;
+  status: ReviewStatus;
+  ipHash: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
-let dbInstance: DatabaseSync | null = null;
+declare global {
+  // eslint-disable-next-line no-var
+  var _mongoClientPromise: Promise<MongoClient> | undefined;
+  // eslint-disable-next-line no-var
+  var _reviewsIndexesEnsured: boolean | undefined;
+}
 
-function getDb(): DatabaseSync {
-  if (dbInstance) return dbInstance;
+async function connectWithSrvFallback(uri: string): Promise<MongoClient> {
+  try {
+    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
+    return await client.connect();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : '';
+    if (uri.startsWith('mongodb+srv://') && message.includes('querySrv')) {
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+      const retryClient = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
+      return await retryClient.connect();
+    }
+    throw err;
+  }
+}
 
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+function getClientPromise(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error('MONGODB_URI environment variable is not defined.');
   }
 
-  const db = new DatabaseSync(DB_PATH);
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS reviews (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
-      message TEXT NOT NULL,
-      avatar TEXT,
-      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
-      ip_hash TEXT NOT NULL,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_reviews_status_created ON reviews (status, created_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_reviews_email_created ON reviews (email, created_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_reviews_ip_created ON reviews (ip_hash, created_at DESC);
-  `);
+  if (!global._mongoClientPromise) {
+    global._mongoClientPromise = connectWithSrvFallback(uri).catch((err) => {
+      global._mongoClientPromise = undefined;
+      throw err;
+    });
+  }
 
-  dbInstance = db;
-  return db;
+  return global._mongoClientPromise;
+}
+
+async function getReviewsCollection(): Promise<Collection<ReviewDocument>> {
+  const client = await getClientPromise();
+  const dbName = process.env.MONGODB_DB || 'krishjot_portfolio';
+  const collection = client.db(dbName).collection<ReviewDocument>('reviews');
+
+  if (!global._reviewsIndexesEnsured) {
+    await Promise.all([
+      collection.createIndex({ id: 1 }, { unique: true }),
+      collection.createIndex({ status: 1, createdAt: -1 }),
+      collection.createIndex({ email: 1, createdAt: -1 }),
+      collection.createIndex({ ipHash: 1, createdAt: -1 }),
+    ]);
+    global._reviewsIndexesEnsured = true;
+  }
+
+  return collection;
 }
 
 export function hashRequester(ip: string, userAgent: string): string {
   return crypto.createHash('sha256').update(`${ip}|${userAgent}`).digest('hex');
 }
 
-function mapPublicRow(row: Record<string, unknown>): PublicReview {
+function mapPublicDoc(doc: ReviewDocument): PublicReview {
   return {
-    id: String(row.id),
-    name: String(row.name),
-    rating: Number(row.rating),
-    message: String(row.message),
-    avatar: row.avatar ? String(row.avatar) : null,
-    createdAt: String(row.created_at),
+    id: doc.id,
+    name: doc.name,
+    rating: doc.rating,
+    message: doc.message,
+    avatar: doc.avatar ?? null,
+    createdAt: doc.createdAt,
   };
 }
 
-function mapAdminRow(row: Record<string, unknown>): AdminReview {
+function mapAdminDoc(doc: ReviewDocument): AdminReview {
   return {
-    ...mapPublicRow(row),
-    email: String(row.email),
-    status: String(row.status) as ReviewStatus,
-    updatedAt: String(row.updated_at),
+    ...mapPublicDoc(doc),
+    email: doc.email,
+    status: doc.status,
+    updatedAt: doc.updatedAt,
   };
 }
 
-export function getApprovedReviews(sort: ReviewSort = 'newest'): {
+export async function getApprovedReviews(sort: ReviewSort = 'newest'): Promise<{
   reviews: PublicReview[];
   stats: ReviewStats;
-} {
-  const db = getDb();
-  const orderClause =
-    sort === 'highest'
-      ? 'ORDER BY rating DESC, created_at DESC'
-      : 'ORDER BY created_at DESC';
+}> {
+  const collection = await getReviewsCollection();
+  const sortSpec: Record<string, 1 | -1> =
+    sort === 'highest' ? { rating: -1, createdAt: -1 } : { createdAt: -1 };
 
-  const rows = db
-    .prepare(
-      `SELECT id, name, rating, message, avatar, created_at
-       FROM reviews
-       WHERE status = 'approved'
-       ${orderClause}`
-    )
-    .all();
+  const docs = await collection
+    .find({ status: 'approved' }, { projection: { _id: 0, email: 0, ipHash: 0 } })
+    .sort(sortSpec)
+    .toArray();
 
-  const statsRow = db
-    .prepare(
-      `SELECT COUNT(*) AS totalCount, COALESCE(AVG(rating), 0) AS averageRating
-       FROM reviews
-       WHERE status = 'approved'`
-    )
-    .get();
-
-  const totalCount = Number(statsRow?.totalCount ?? 0);
-  const rawAvg = Number(statsRow?.averageRating ?? 0);
+  const totalCount = docs.length;
+  const averageRating =
+    totalCount > 0
+      ? Math.round((docs.reduce((sum, d) => sum + d.rating, 0) / totalCount) * 10) / 10
+      : 0;
 
   return {
-    reviews: rows.map(mapPublicRow),
+    reviews: docs.map(mapPublicDoc),
     stats: {
       totalCount,
-      averageRating: totalCount > 0 ? Math.round(rawAvg * 10) / 10 : 0,
+      averageRating,
     },
   };
 }
 
-export function checkDuplicateOrRateLimit(params: {
+export async function checkDuplicateOrRateLimit(params: {
   email: string;
   message: string;
   ipHash: string;
-}): string | null {
-  const db = getDb();
+}): Promise<string | null> {
+  const collection = await getReviewsCollection();
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-  const recentByIp = db
-    .prepare(
-      `SELECT COUNT(*) AS cnt FROM reviews WHERE ip_hash = ? AND created_at >= ?`
-    )
-    .get(params.ipHash, oneHourAgo);
+  const recentByIp = await collection.countDocuments({
+    ipHash: params.ipHash,
+    createdAt: { $gte: oneHourAgo },
+  });
 
-  if (Number(recentByIp?.cnt ?? 0) >= 5) {
+  if (recentByIp >= 5) {
     return 'Too many review submissions from your network. Please try again later.';
   }
 
   const normalizedEmail = params.email.trim().toLowerCase();
   const normalizedMsg = params.message.trim().toLowerCase();
 
-  const recentByEmail = db
-    .prepare(
-      `SELECT message, status, created_at FROM reviews WHERE LOWER(email) = ? AND created_at >= ?`
-    )
-    .all(normalizedEmail, oneDayAgo);
+  const recentByEmail = await collection
+    .find({
+      email: normalizedEmail,
+      createdAt: { $gte: oneDayAgo },
+    })
+    .toArray();
 
-  for (const row of recentByEmail) {
-    if (String(row.message).trim().toLowerCase() === normalizedMsg) {
+  for (const doc of recentByEmail) {
+    if (doc.message.trim().toLowerCase() === normalizedMsg) {
       return 'A duplicate review with the same message has already been submitted.';
     }
-    if (String(row.status) === 'pending') {
+    if (doc.status === 'pending') {
       return 'You already have a review pending approval. Thank you for your patience!';
     }
   }
@@ -165,34 +186,19 @@ export function checkDuplicateOrRateLimit(params: {
   return null;
 }
 
-export function createPendingReview(input: {
+export async function createPendingReview(input: {
   name: string;
   email: string;
   rating: number;
   message: string;
   avatar: string | null;
   ipHash: string;
-}): AdminReview {
-  const db = getDb();
+}): Promise<AdminReview> {
+  const collection = await getReviewsCollection();
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
 
-  db.prepare(
-    `INSERT INTO reviews (id, name, email, rating, message, avatar, status, ip_hash, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`
-  ).run(
-    id,
-    input.name.trim(),
-    input.email.trim().toLowerCase(),
-    input.rating,
-    input.message.trim(),
-    input.avatar,
-    input.ipHash,
-    now,
-    now
-  );
-
-  return {
+  const doc: ReviewDocument = {
     id,
     name: input.name.trim(),
     email: input.email.trim().toLowerCase(),
@@ -200,12 +206,16 @@ export function createPendingReview(input: {
     message: input.message.trim(),
     avatar: input.avatar,
     status: 'pending',
+    ipHash: input.ipHash,
     createdAt: now,
     updatedAt: now,
   };
+
+  await collection.insertOne(doc);
+  return mapAdminDoc(doc);
 }
 
-export function getAllReviewsForAdmin(statusFilter?: ReviewStatus): {
+export async function getAllReviewsForAdmin(statusFilter?: ReviewStatus): Promise<{
   reviews: AdminReview[];
   counts: {
     total: number;
@@ -213,40 +223,38 @@ export function getAllReviewsForAdmin(statusFilter?: ReviewStatus): {
     approved: number;
     rejected: number;
   };
-} {
-  const db = getDb();
-  const whereClause = statusFilter ? 'WHERE status = ?' : '';
-  const stmt = db.prepare(
-    `SELECT id, name, email, rating, message, avatar, status, created_at, updated_at
-     FROM reviews
-     ${whereClause}
-     ORDER BY created_at DESC`
-  );
-  const rows = statusFilter ? stmt.all(statusFilter) : stmt.all();
+}> {
+  const collection = await getReviewsCollection();
 
-  const countsRow = db
-    .prepare(
-      `SELECT
-        COUNT(*) AS total,
-        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
-        SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
-        SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected
-       FROM reviews`
-    )
-    .get();
+  const [allDocs, filteredDocs] = await Promise.all([
+    collection.find({}, { projection: { _id: 0, status: 1 } }).toArray(),
+    collection
+      .find(statusFilter ? { status: statusFilter } : {}, { projection: { _id: 0, ipHash: 0 } })
+      .sort({ createdAt: -1 })
+      .toArray(),
+  ]);
+
+  let pending = 0;
+  let approved = 0;
+  let rejected = 0;
+  for (const d of allDocs) {
+    if (d.status === 'pending') pending++;
+    else if (d.status === 'approved') approved++;
+    else if (d.status === 'rejected') rejected++;
+  }
 
   return {
-    reviews: rows.map(mapAdminRow),
+    reviews: filteredDocs.map(mapAdminDoc),
     counts: {
-      total: Number(countsRow?.total ?? 0),
-      pending: Number(countsRow?.pending ?? 0),
-      approved: Number(countsRow?.approved ?? 0),
-      rejected: Number(countsRow?.rejected ?? 0),
+      total: allDocs.length,
+      pending,
+      approved,
+      rejected,
     },
   };
 }
 
-export function updateReviewById(
+export async function updateReviewById(
   id: string,
   updates: {
     name?: string;
@@ -254,49 +262,30 @@ export function updateReviewById(
     message?: string;
     status?: ReviewStatus;
   }
-): AdminReview | null {
-  const db = getDb();
-  const existing = db
-    .prepare(
-      `SELECT id, name, email, rating, message, avatar, status, created_at, updated_at
-       FROM reviews WHERE id = ?`
-    )
-    .get(id);
-
+): Promise<AdminReview | null> {
+  const collection = await getReviewsCollection();
+  const existing = await collection.findOne({ id });
   if (!existing) return null;
 
-  const nextName = updates.name !== undefined ? updates.name.trim() : String(existing.name);
-  const nextRating =
-    updates.rating !== undefined ? updates.rating : Number(existing.rating);
-  const nextMessage =
-    updates.message !== undefined ? updates.message.trim() : String(existing.message);
-  const nextStatus =
-    updates.status !== undefined
-      ? updates.status
-      : (String(existing.status) as ReviewStatus);
-  const updatedAt = new Date().toISOString();
-
-  db.prepare(
-    `UPDATE reviews
-     SET name = ?, rating = ?, message = ?, status = ?, updated_at = ?
-     WHERE id = ?`
-  ).run(nextName, nextRating, nextMessage, nextStatus, updatedAt, id);
-
-  return {
-    id,
-    name: nextName,
-    email: String(existing.email),
-    rating: nextRating,
-    message: nextMessage,
-    avatar: existing.avatar ? String(existing.avatar) : null,
-    status: nextStatus,
-    createdAt: String(existing.created_at),
-    updatedAt,
+  const nextFields: Partial<ReviewDocument> = {
+    updatedAt: new Date().toISOString(),
   };
+
+  if (updates.name !== undefined) nextFields.name = updates.name.trim();
+  if (updates.rating !== undefined) nextFields.rating = updates.rating;
+  if (updates.message !== undefined) nextFields.message = updates.message.trim();
+  if (updates.status !== undefined) nextFields.status = updates.status;
+
+  await collection.updateOne({ id }, { $set: nextFields });
+
+  return mapAdminDoc({
+    ...existing,
+    ...nextFields,
+  });
 }
 
-export function deleteReviewById(id: string): boolean {
-  const db = getDb();
-  const result = db.prepare(`DELETE FROM reviews WHERE id = ?`).run(id);
-  return result.changes > 0;
+export async function deleteReviewById(id: string): Promise<boolean> {
+  const collection = await getReviewsCollection();
+  const result = await collection.deleteOne({ id });
+  return result.deletedCount > 0;
 }

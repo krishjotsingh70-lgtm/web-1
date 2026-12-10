@@ -14,8 +14,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildPageMetadata(PAGES_SEO.home);
 
-export default function HomePage() {
-  const { reviews, stats } = getApprovedReviews('newest');
+export default async function HomePage() {
+  const { reviews, stats } = await getApprovedReviews('newest');
 
   const homeSchema = {
     '@context': 'https://schema.org',

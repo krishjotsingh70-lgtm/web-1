@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
         ? statusParam
         : undefined;
 
-    const data = getAllReviewsForAdmin(validStatus);
+    const data = await getAllReviewsForAdmin(validStatus);
     return NextResponse.json(data, {
       headers: {
         'Cache-Control': 'no-store',

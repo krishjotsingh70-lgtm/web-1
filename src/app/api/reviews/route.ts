@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   try {
     const sortParam = request.nextUrl.searchParams.get('sort');
     const sort: ReviewSort = sortParam === 'highest' ? 'highest' : 'newest';
-    const data = getApprovedReviews(sort);
+    const data = await getApprovedReviews(sort);
 
     return NextResponse.json(data, {
       headers: {
@@ -105,12 +105,12 @@ export async function POST(request: NextRequest) {
     const ua = request.headers.get('user-agent') || 'unknown';
     const ipHash = hashRequester(ip, ua);
 
-    const limitError = checkDuplicateOrRateLimit({ email, message, ipHash });
+    const limitError = await checkDuplicateOrRateLimit({ email, message, ipHash });
     if (limitError) {
       return NextResponse.json({ error: limitError }, { status: 429 });
     }
 
-    const created = createPendingReview({
+    const created = await createPendingReview({
       name,
       email,
       rating,

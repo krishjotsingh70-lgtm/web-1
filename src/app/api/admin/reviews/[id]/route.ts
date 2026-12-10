@@ -71,7 +71,7 @@ export async function PATCH(
       updates.status = body.status;
     }
 
-    const updated = updateReviewById(params.id, updates);
+    const updated = await updateReviewById(params.id, updates);
     if (!updated) {
       return NextResponse.json({ error: 'Review not found.' }, { status: 404 });
     }
@@ -95,7 +95,7 @@ export async function DELETE(
   }
 
   try {
-    const deleted = deleteReviewById(params.id);
+    const deleted = await deleteReviewById(params.id);
     if (!deleted) {
       return NextResponse.json({ error: 'Review not found.' }, { status: 404 });
     }

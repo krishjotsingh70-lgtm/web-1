@@ -407,7 +407,7 @@ export default function AdminPage() {
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-gray-800">
                   <span className="text-gray-400 text-sm">Reviews Database</span>
-                  <span className="text-white text-sm font-medium">SQLite (data/reviews.db)</span>
+                  <span className="text-white text-sm font-medium">MongoDB Atlas</span>
                 </div>
                 <div className="flex items-center justify-between py-2">
                   <span className="text-gray-400 text-sm">Status</span>

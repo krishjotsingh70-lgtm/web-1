@@ -16,9 +16,9 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildPageMetadata(PAGES_SEO.testimonials);
 
-export default function ClientTestimonialsPage() {
+export default async function ClientTestimonialsPage() {
   const pageUrl = `${SEO_CONFIG.baseUrl}${PAGES_SEO.testimonials.path}`;
-  const { reviews, stats } = getApprovedReviews('newest');
+  const { reviews, stats } = await getApprovedReviews('newest');
 
   const schema: Record<string, unknown>[] = [
     {
