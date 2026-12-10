@@ -10,7 +10,7 @@ import JsonLd from '../../components/JsonLd';
 import { PAGES_SEO, buildPageMetadata } from '../../data/pagesSeoData';
 import { PERSONAL_INFO } from '../../data/portfolioData';
 import { SEO_CONFIG } from '../../data/seoData';
-import { getApprovedReviews } from '../../lib/reviewsDb';
+import { getApprovedReviewsSafe } from '../../lib/reviewsDb';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata(PAGES_SEO.testimonials);
 
 export default async function ClientTestimonialsPage() {
   const pageUrl = `${SEO_CONFIG.baseUrl}${PAGES_SEO.testimonials.path}`;
-  const { reviews, stats } = await getApprovedReviews('newest');
+  const { reviews, stats } = await getApprovedReviewsSafe('newest');
 
   const schema: Record<string, unknown>[] = [
     {

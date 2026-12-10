@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   checkDuplicateOrRateLimit,
   createPendingReview,
-  getApprovedReviews,
+  getApprovedReviewsSafe,
   hashRequester,
   ReviewSort,
 } from '../../../lib/reviewsDb';
@@ -14,26 +14,25 @@ const SAFE_AVATAR_REGEX = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=
 const MAX_AVATAR_LENGTH = 300_000;
 
 export async function GET(request: NextRequest) {
-  try {
-    const sortParam = request.nextUrl.searchParams.get('sort');
-    const sort: ReviewSort = sortParam === 'highest' ? 'highest' : 'newest';
-    const data = await getApprovedReviews(sort);
+  const sortParam = request.nextUrl.searchParams.get('sort');
+  const sort: ReviewSort = sortParam === 'highest' ? 'highest' : 'newest';
+  const data = await getApprovedReviewsSafe(sort);
 
-    return NextResponse.json(data, {
-      headers: {
-        'Cache-Control': 'no-store',
-      },
-    });
-  } catch (err) {
-    console.error('GET /api/reviews error:', err);
-    return NextResponse.json(
-      { error: 'Unable to load customer reviews.' },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json(data, {
+    headers: {
+      'Cache-Control': 'no-store',
+    },
+  });
 }
 
 export async function POST(request: NextRequest) {
+  if (!process.env.MONGODB_URI) {
+    return NextResponse.json(
+      { error: 'Review database is not configured on the server yet.' },
+      { status: 503 }
+    );
+  }
+
   try {
     const body = (await request.json()) as Record<string, unknown>;
 

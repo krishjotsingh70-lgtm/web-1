@@ -8,14 +8,14 @@ import Footer from '../components/Footer';
 import JsonLd from '../components/JsonLd';
 import { PAGES_SEO, buildPageMetadata } from '../data/pagesSeoData';
 import { SEO_CONFIG } from '../data/seoData';
-import { getApprovedReviews } from '../lib/reviewsDb';
+import { getApprovedReviewsSafe } from '../lib/reviewsDb';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildPageMetadata(PAGES_SEO.home);
 
 export default async function HomePage() {
-  const { reviews, stats } = await getApprovedReviews('newest');
+  const { reviews, stats } = await getApprovedReviewsSafe('newest');
 
   const homeSchema = {
     '@context': 'https://schema.org',

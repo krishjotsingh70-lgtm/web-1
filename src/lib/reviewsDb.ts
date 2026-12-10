@@ -47,13 +47,13 @@ declare global {
 
 async function connectWithSrvFallback(uri: string): Promise<MongoClient> {
   try {
-    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
+    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
     return await client.connect();
   } catch (err) {
     const message = err instanceof Error ? err.message : '';
     if (uri.startsWith('mongodb+srv://') && message.includes('querySrv')) {
       dns.setServers(['8.8.8.8', '1.1.1.1']);
-      const retryClient = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
+      const retryClient = new MongoClient(uri, { serverSelectionTimeoutMS: 5000 });
       return await retryClient.connect();
     }
     throw err;
@@ -144,6 +144,29 @@ export async function getApprovedReviews(sort: ReviewSort = 'newest'): Promise<{
       averageRating,
     },
   };
+}
+
+export async function getApprovedReviewsSafe(sort: ReviewSort = 'newest'): Promise<{
+  reviews: PublicReview[];
+  stats: ReviewStats;
+}> {
+  if (!process.env.MONGODB_URI) {
+    console.warn('[reviewsDb] MONGODB_URI is not set; returning empty reviews list.');
+    return {
+      reviews: [],
+      stats: { totalCount: 0, averageRating: 0 },
+    };
+  }
+
+  try {
+    return await getApprovedReviews(sort);
+  } catch (err) {
+    console.error('[reviewsDb] Failed to load approved reviews:', err);
+    return {
+      reviews: [],
+      stats: { totalCount: 0, averageRating: 0 },
+    };
+  }
 }
 
 export async function checkDuplicateOrRateLimit(params: {
